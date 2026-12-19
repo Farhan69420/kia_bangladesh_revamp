@@ -1,9 +1,9 @@
 import Image from "next/image";
-import { Soon } from "@/components/ComingSoon";
+import Link from "next/link";
 import Footer from "@/components/sections/Footer";
 import { vehicleAssets } from "@/data/vehicles/assets";
 import type { Vehicle } from "@/data/vehicles/types";
-import ColourPicker from "./ColourPicker";
+import VehicleSpecs from "./VehicleSpecs";
 import Clip from "./Clip";
 
 const H2 = "text-[clamp(2rem,3.8vw,3.75rem)] font-light leading-[1.05] tracking-[-0.02em]";
@@ -17,6 +17,7 @@ const BODY = "text-lg font-light leading-relaxed";
  */
 export default function VehiclePage({ vehicle: v }: { vehicle: Vehicle }) {
   const a = vehicleAssets(v.slug);
+  const hasVideos = v.hasVideos !== false;
 
   return (
     <main>
@@ -41,9 +42,9 @@ export default function VehiclePage({ vehicle: v }: { vehicle: Vehicle }) {
           <p className="mt-6 max-w-2xl text-[clamp(1.25rem,2vw,1.9rem)] font-light leading-snug">
             {v.tagline}
           </p>
-          <Soon label="Book a test drive" className="btn btn-light mt-8">
+          <Link href={`/test-drive?model=${v.slug}`} className="btn btn-light mt-8">
             Book a test drive
-          </Soon>
+          </Link>
         </div>
       </section>
 
@@ -67,7 +68,7 @@ export default function VehiclePage({ vehicle: v }: { vehicle: Vehicle }) {
       <section className="bg-stone px-6 py-24 md:px-12 lg:py-40">
         <div className="mx-auto max-w-[1600px]">
           <div className="relative aspect-[3/2] w-full overflow-hidden bg-midnight md:aspect-[16/9]">
-            <Clip slug={v.slug} slot="film" label={v.design.filmLabel} />
+            <Clip slug={v.slug} slot="film" label={v.design.filmLabel} hasVideo={hasVideos} />
           </div>
           <div className="mt-12 grid gap-8 lg:mt-20 lg:grid-cols-[1.1fr_1fr] lg:gap-24">
             <h2 className={H2}>
@@ -100,21 +101,17 @@ export default function VehiclePage({ vehicle: v }: { vehicle: Vehicle }) {
         </div>
       </section>
 
-      {/* Colours and 360° */}
-      <section className="bg-white px-6 py-24 md:px-12 lg:py-40">
-        <div className="mx-auto max-w-[1300px]">
-          <h2 className={`${H2} mx-auto max-w-4xl text-center`}>{v.colours.title}</h2>
-          <div className="mt-12 lg:mt-20">
-            <ColourPicker
-              slug={v.slug}
-              name={v.name}
-              colours={v.colours.items}
-              frames={v.colours.frames}
-              zoom={v.colours.zoom}
-            />
-          </div>
-        </div>
-      </section>
+      {/* Colours, 360° simulation & Specifications */}
+      <VehicleSpecs
+        slug={v.slug}
+        name={v.name}
+        coloursTitle={v.colours.title}
+        colours={v.colours.items}
+        frames={v.colours.frames}
+        zoom={v.colours.zoom}
+        cabinAlt={v.interior.cabinAlt}
+        specs={v.specs}
+      />
 
       {/* Spotlight */}
       <section className="relative overflow-hidden bg-midnight text-white">
@@ -177,7 +174,7 @@ export default function VehiclePage({ vehicle: v }: { vehicle: Vehicle }) {
           {v.interior.clips.map((c, n) => (
             <figure key={c.title}>
               <div className="relative aspect-[16/10] overflow-hidden bg-midnight">
-                <Clip slug={v.slug} slot={n === 0 ? "clip-1" : "clip-2"} label={c.label} />
+                <Clip slug={v.slug} slot={n === 0 ? "clip-1" : "clip-2"} label={c.label} hasVideo={hasVideos} />
               </div>
               <figcaption className="mt-5">
                 <h3 className="text-2xl font-light tracking-tight">{c.title}</h3>
@@ -238,7 +235,7 @@ export default function VehiclePage({ vehicle: v }: { vehicle: Vehicle }) {
                   v.safety.items.length % 2 ? "lg:order-2" : ""
                 }`}
               >
-                <Clip slug={v.slug} slot="safety-clip" label={v.safety.clip.label} />
+                <Clip slug={v.slug} slot="safety-clip" label={v.safety.clip.label} hasVideo={hasVideos} />
               </div>
               <div>
                 <h3 className={H3}>{v.safety.clip.title}</h3>
@@ -251,7 +248,7 @@ export default function VehiclePage({ vehicle: v }: { vehicle: Vehicle }) {
 
       {/* Experience */}
       <section className="relative overflow-hidden bg-midnight text-white">
-        <Clip slug={v.slug} slot="tour" label={v.experience.label} />
+        <Clip slug={v.slug} slot="tour" label={v.experience.label} hasVideo={hasVideos} />
         <div aria-hidden className="absolute inset-0 bg-midnight/70" />
         <div className="relative mx-auto max-w-[1600px] px-6 py-24 md:px-12 lg:py-40">
           <h2 className={`${H2} max-w-3xl`}>{v.experience.title}</h2>
@@ -282,12 +279,12 @@ export default function VehiclePage({ vehicle: v }: { vehicle: Vehicle }) {
         <div className="relative mx-auto w-full max-w-[1600px] px-6 pb-14 md:px-12 md:pb-20">
           <h2 className={`${H2} max-w-3xl`}>{v.closing.title}</h2>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Soon label="Book a test drive" className="btn btn-light">
+            <Link href={`/test-drive?model=${v.slug}`} className="btn btn-light">
               Book a test drive
-            </Soon>
-            <Soon label="Find a showroom" className="btn btn-light">
+            </Link>
+            <Link href="/showroom" className="btn btn-light">
               Find a showroom
-            </Soon>
+            </Link>
           </div>
           <p className="mt-10 max-w-2xl text-sm font-light text-white/60">
             Features, colours and equipment vary by trim and market. Images are for illustration.
