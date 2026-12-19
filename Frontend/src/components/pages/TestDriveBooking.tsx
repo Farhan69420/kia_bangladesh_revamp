@@ -28,6 +28,8 @@ export default function TestDriveBooking() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [bookingRef, setBookingRef] = useState<string | null>(null);
 
   const selectedVehicle =
@@ -44,9 +46,36 @@ export default function TestDriveBooking() {
     setTrim(nextV?.specs.trims[0]?.name ?? "");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setBookingRef(`KBD-TD-${Math.floor(100000 + Math.random() * 900000)}`);
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await fetch("/api/leads/test-drive", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          vehicleSlug: selectedVehicle.slug,
+          vehicleName: selectedVehicle.name,
+          trimName: activeTrimName,
+          preferredDate: date,
+          timeSlot: slot,
+          customerName: name,
+          phone,
+          email,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.referenceCode) {
+        setBookingRef(data.referenceCode);
+      } else {
+        setSubmitError(data.error || "Unable to submit request. Please try again.");
+      }
+    } catch {
+      setSubmitError("Network error. Please call +88 01319 887 711.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -311,12 +340,18 @@ export default function TestDriveBooking() {
                 </div>
               </div>
 
+              {submitError && (
+                <p className="border-l-4 border-kia-red bg-red-50 px-4 py-3 text-sm font-bold text-red-900">
+                  {submitError}
+                </p>
+              )}
+
               <div className="flex flex-wrap items-center justify-between gap-4 border-t border-midnight/10 pt-6">
                 <p className="text-xs font-light text-ash">
                   Valid driving licence required at the Tejgaon Flagship Showroom.
                 </p>
-                <button type="submit" className="btn btn-dark">
-                  Confirm test drive request
+                <button type="submit" disabled={submitting} className="btn btn-dark">
+                  {submitting ? "Submitting..." : "Confirm test drive request"}
                 </button>
               </div>
             </form>

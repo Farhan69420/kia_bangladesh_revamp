@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Footer from "@/components/sections/Footer";
 import { vehicleAssets } from "@/data/vehicles/assets";
-import type { Vehicle } from "@/data/vehicles/types";
+import type { CmsVehicle } from "@/lib/cms";
 import VehicleSpecs from "./VehicleSpecs";
 import Clip from "./Clip";
 
@@ -12,19 +12,20 @@ const BODY = "text-lg font-light leading-relaxed";
 
 /**
  * One page template for every vehicle. All words come from the vehicle's data
- * file and all media from its slot-named files, so adding or restyling a model
- * never means copying this page. See src/data/vehicles and docs/vehicle-media.md.
+ * file or PostgreSQL CMS record, and media from its slot-named files or CMS overrides.
  */
-export default function VehiclePage({ vehicle: v }: { vehicle: Vehicle }) {
+export default function VehiclePage({ vehicle: v }: { vehicle: CmsVehicle }) {
   const a = vehicleAssets(v.slug);
   const hasVideos = v.hasVideos !== false;
+  const img = (slot: "hero" | "closing" | "cabin" | "spotlight") =>
+    v.mediaOverrides?.[slot] || a.image(slot);
 
   return (
     <main>
       {/* Hero */}
       <section className="relative flex min-h-[100svh] items-end overflow-hidden bg-midnight text-white">
         <Image
-          src={a.image("hero")}
+          src={img("hero")}
           alt={v.heroAlt}
           fill
           priority
@@ -117,7 +118,7 @@ export default function VehiclePage({ vehicle: v }: { vehicle: Vehicle }) {
       <section className="relative overflow-hidden bg-midnight text-white">
         <div className="relative aspect-[4/5] w-full md:aspect-[16/8]">
           <Image
-            src={a.image("spotlight")}
+            src={img("spotlight")}
             alt={v.spotlight.alt}
             fill
             sizes="100vw"
@@ -154,7 +155,7 @@ export default function VehiclePage({ vehicle: v }: { vehicle: Vehicle }) {
       <section className="bg-white">
         <div className="relative aspect-[4/5] w-full md:aspect-[16/8]">
           <Image
-            src={a.image("cabin")}
+            src={img("cabin")}
             alt={v.interior.cabinAlt}
             fill
             sizes="100vw"
@@ -266,7 +267,7 @@ export default function VehiclePage({ vehicle: v }: { vehicle: Vehicle }) {
       {/* Closing call to action */}
       <section className="relative flex min-h-[80svh] items-end overflow-hidden bg-midnight text-white">
         <Image
-          src={a.image("closing")}
+          src={img("closing")}
           alt={v.closing.alt}
           fill
           sizes="100vw"

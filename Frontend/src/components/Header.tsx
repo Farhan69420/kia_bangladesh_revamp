@@ -29,6 +29,7 @@ export default function Header({ vehicles: models }: { vehicles: MenuVehicle[] }
   const [vehicles, setVehicles] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+  const isAdmin = pathname?.startsWith("/admin");
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const prev = scrollY.getPrevious() ?? 0;
@@ -47,6 +48,8 @@ export default function Header({ vehicles: models }: { vehicles: MenuVehicle[] }
       document.removeEventListener("keydown", onKey);
     };
   }, [menu]);
+
+  if (isAdmin) return null;
 
   return (
     <>

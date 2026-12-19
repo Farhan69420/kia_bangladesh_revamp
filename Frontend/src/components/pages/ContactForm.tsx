@@ -17,18 +17,38 @@ export default function ContactForm() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
-  const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [sentRef, setSentRef] = useState<string | null>(null);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSent(true);
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await fetch("/api/leads/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic, name, email, phone, message }),
+      });
+      const data = await res.json();
+      if (res.ok && data.referenceCode) {
+        setSentRef(data.referenceCode);
+      } else {
+        setSubmitError(data.error || "Unable to send inquiry right now.");
+      }
+    } catch {
+      setSubmitError("Network error. Please email kiabd@mnubd.com.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  if (sent) {
+  if (sentRef) {
     return (
       <div className="border-t-2 border-kia-red bg-stone p-8 md:p-12">
         <p className="text-xs font-bold uppercase tracking-widest text-kia-red">
-          Message Sent
+          Message Sent · Ref {sentRef}
         </p>
         <h3 className="mt-3 text-3xl font-light tracking-tight text-midnight">
           Thank you for contacting Kia Bangladesh
@@ -42,7 +62,7 @@ export default function ContactForm() {
         <button
           type="button"
           onClick={() => {
-            setSent(false);
+            setSentRef(null);
             setMessage("");
           }}
           className="btn btn-dark mt-8"
@@ -152,8 +172,14 @@ export default function ContactForm() {
         />
       </div>
 
-      <button type="submit" className="btn btn-dark">
-        Send message
+      {submitError && (
+        <p className="border-l-4 border-kia-red bg-red-50 px-4 py-3 text-sm font-bold text-red-900">
+          {submitError}
+        </p>
+      )}
+
+      <button type="submit" disabled={submitting} className="btn btn-dark">
+        {submitting ? "Sending..." : "Send message"}
       </button>
     </form>
   );

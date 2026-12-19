@@ -21,12 +21,40 @@ export default function ServiceBookingForm() {
   const [email, setEmail] = useState("");
   const [regNo, setRegNo] = useState("");
   const [notes, setNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const code = `KBD-SVC-${Math.floor(100000 + Math.random() * 900000)}`;
-    setSubmittedRef(code);
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await fetch("/api/leads/service", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          serviceType,
+          preferredDate: date,
+          registrationNo: regNo,
+          customerName: name,
+          phone,
+          email,
+          customerNotes: notes,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.referenceCode) {
+        setSubmittedRef(data.referenceCode);
+      } else {
+        setSubmitError(data.error || "Unable to book service right now.");
+      }
+    } catch {
+      setSubmitError("Network error. Please call +88 01319 887 711.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (submittedRef) {
@@ -224,12 +252,18 @@ export default function ServiceBookingForm() {
         />
       </div>
 
+      {submitError && (
+        <p className="border-l-4 border-kia-red bg-red-50 px-4 py-3 text-sm font-bold text-red-900">
+          {submitError}
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
         <p className="text-xs font-light text-ash">
           Service location: {KIA_BD.shortAddress}
         </p>
-        <button type="submit" className="btn btn-dark">
-          Request service appointment
+        <button type="submit" disabled={submitting} className="btn btn-dark">
+          {submitting ? "Submitting..." : "Request service appointment"}
         </button>
       </div>
     </form>
